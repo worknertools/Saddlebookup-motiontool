@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Type play</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boockup Pro - Ultra HD Seamless Edition</title>
+    <style>
+        :root { 
+            --accent: #000000; 
+            --bg-main: #e6e6e6; 
+            --panel-bg: #1f1f1f; 
+            --card-bg: transparent; 
+            --text-p: #999999; 
+            --text-s: #666666; 
+            --border: #333333; 
+            --gold: #d4af37;
+            --radius: 0px; 
+            --slider-track: #555555; 
+        }
+        body, html { 
+            margin: 0; padding: 0; width: 100%; height: 100%; 
+            font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif; 
+            color: var(--text-p); background: var(--bg-main); overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        #app { display: flex; width: 100vw; height: 100vh; }
+        main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 30px; position: relative; }
+        #canvas-container {
+            width: auto; height: 90vh; aspect-ratio: 3 / 4; position: relative;
+            background: transparent; border-radius: 0; overflow: hidden;
+            cursor: default; box-shadow: none; border: none;
+        }
+        #canvas-container canvas { display: block; width: 100%; height: 100%; }
+        aside {
+            width: 400px; height: 100%; background: var(--panel-bg);
+            border-left: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            z-index: 10; overflow-y: auto; scrollbar-width: none;
+        }
+        aside::-webkit-scrollbar { display: none; }
+        .card {
+            margin: 0; padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            background: var(--card-bg);
+            width: 100%; box-sizing: border-box;
+        }
+        .card-title {
+            font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
+            color: #ffffff; margin-bottom: 8px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .row { display: flex; flex-direction: column; gap: 0px; margin-bottom: 8px; }
+        .row.inline { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 4px; }
+        .row-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px; }
+        .one-line-func {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 10px; width: 100%;
+        }
+        .one-line-func .main-label { font-size: 10px; color: #ffffff; font-weight: 800; white-space: nowrap; margin-right: 5px; }
+        .one-line-func label { font-size: 10px; color: #888; white-space: nowrap; font-weight: normal; margin-right: 2px; }
+        .one-line-func .upload-container { display: flex; align-items: center; }
+        .num-input {
+            width: 45px; height: 18px; background: transparent; border: 1px solid #444;
+            color: #fff; font-size: 11px; text-align: center; outline: none; border-radius: 0;
+        }
+        .label-group {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 3px; height: 18px;
+        }
+        label { font-size: 13px; font-weight: 600; color: var(--text-p); white-space: nowrap; }
+        .val-display {
+            font-size: 11px; font-family: "SF Mono", monospace;
+            color: #ffffff; font-weight: 900;
+            background: transparent; padding: 0; min-width: 24px; text-align: right;
+        }
+        .upload-info {
+            display: flex; align-items: center; gap: 2px; background: rgba(255,255,255,0.05);
+            padding: 2px 4px; border: 1px solid var(--border);
+            max-width: 50px;
+        }
+        .upload-name {
+            font-size: 9px; color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .upload-reset { cursor: pointer; color: var(--text-s); font-weight: bold; margin-left: 2px; font-size: 10px; }
+        .mm-container { display: flex; align-items: center; gap: 3px; margin-left: 6px; }
+        .mm-input {
+            width: 32px; height: 18px;
+            background: transparent !important;
+            border: 1px solid #444 !important;
+            border-radius: 0px;
+            color: #ffffff !important;
+            font-family: "SF Mono", "Consolas", monospace;
+            font-size: 12px;
+            font-weight: 900;
+            text-align: center;
+            padding: 0;
+            outline: none !important;
+            box-shadow: none !important;
+            transition: none !important;
+            -webkit-font-smoothing: antialiased;
+        }
+        .mm-input:focus {
+            background: transparent !important;
+            border: 1px solid #444 !important;
+            outline: none !important;
+        }
+        input[type="range"] {
+            -webkit-appearance: none; width: 100%; height: 14px; background: transparent; outline: none; margin: 0;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            width: 100%; height: 1px; background: var(--slider-track);
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 100%; height: 100%; width: 10px; height: 10px;
+            background: #cccccc; border-radius: 50%; cursor: pointer; border: none; margin-top: -4.5px;
+        }
+        input[type="text"], select {
+            border: 1px solid var(--border); padding: 3px 6px; font-size: 11px;
+            background: transparent; color: var(--text-p); outline: none; font-weight: 500;
+        }
+        select option { background: var(--panel-bg); color: var(--text-p); }
+        input[type="color"] {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            width: 12px; height: 12px; cursor: pointer; background: none; padding: 0;
+            border: 1px solid rgba(255,255,255,0.2); border-radius: 50% !important;
+            overflow: hidden; flex-shrink: 0; display: inline-block; vertical-align: middle;
+            box-sizing: border-box; box-shadow: 0 0 0 1px rgba(0,0,0,0.5); margin: 0 2px;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; border-radius: 50%; }
+        input[type="color"]::-webkit-color-swatch { border: none; border-radius: 50%; }
+        input[type="color"]::-moz-color-swatch { border: none; border-radius: 50%; }
+        .upload-icon { width: 10px; height: 10px; flex-shrink: 0; }
+        .btn-upload {
+            display: inline-flex; align-items: center; justify-content: center; gap: 3px; padding: 3px 6px;
+            background: transparent; border: 1px solid var(--border);
+            font-size: 10px; font-weight: 600; color: var(--text-p); cursor: pointer;
+        }
+        .btn-upload:hover { background: rgba(255,255,255,0.1); color: #fff; }
+        .play-btn {
+            width: 24px; height: 24px;
+            display: flex; align-items: center; justify-content: center;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--text-p);
+            padding: 0;
+            transition: color 0.2s;
+        }
+        .play-btn:hover { color: #fff; background: transparent; }
+        .footer { padding: 12px 14px 40px 14px; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--border); }
+        .export-title { font-size: 11px; font-weight: 800; color: #fff; text-transform: uppercase; letter-spacing: 0.5px; }
+        .footer-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn-primary { flex: 1; padding: 12px; background: #fff; color: #000; border: none; font-size: 11px; font-weight: 700; cursor: pointer; text-transform: none; min-width: 80px; }
+        .btn-primary:hover { background: #ddd; }
+        #ctx-menu {
+            position: fixed; display: none; background: #fff; border: none;
+            z-index: 10000; width: 150px; overflow: hidden; box-shadow: none;
+        }
+        #ctx-menu div {
+            padding: 10px 12px; font-size: 12px; font-weight: 500; cursor: pointer;
+            border-bottom: 1px solid #f0f0f0; color: #333;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        #ctx-menu div:last-child { border-bottom: none; }
+        #ctx-menu div:hover { background: #000; color: #fff; }
+        #ctx-menu .copy-label { font-size: 10px; font-weight: 800; opacity: 0.6; }
+        .feature-panel {
+            background: rgba(255,255,255,0.05); padding: 8px 10px; margin-top: 4px; margin-bottom: 4px;
+            border: 1px solid var(--border); display: none;
+        }
+        #progressOverlay {
+            display: none; position: absolute; bottom: 80px; left: 0; width: 100%;
+            z-index: 9999; justify-content: center; align-items: center;
+            pointer-events: none;
+        }
+        .progress-content {
+            display: flex; flex-direction: column; width: 480px;
+        }
+        .progress-text-row {
+            display: flex; justify-content: space-between; align-items: flex-end;
+            margin-bottom: 8px; color: #ffffff; font-family: "SF Mono", monospace;
+            font-size: 10px; font-weight: 900;
+        }
+        .progress-bar-container {
+            width: 100%; height: 1px; background: rgba(255,255,255,0.25);
+            position: relative; overflow: hidden;
+        }
+        #progressBar {
+            width: 0%; height: 100%; background: #ffffff;
+            transition: none;
+        }
+        #progressLabel { letter-spacing: 2px; text-transform: uppercase; }
+        #progressValue { letter-spacing: 1px; }
+        .toggle-item { display: flex; align-items: center; gap: 4px; }
+        .toggle-item input[type="checkbox"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border: 1px solid #666;
+            border-radius: 50%;
+            outline: none;
+            cursor: pointer;
+            position: relative;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            background: transparent;
+            transition: border-color 0.2s ease;
+        }
+        .toggle-item input[type="checkbox"]:checked {
+            border-color: #ffffff;
+        }
+        .toggle-item input[type="checkbox"]:checked::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 6px;
+            height: 6px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            display: block;
+            box-shadow: 0 0 1px rgba(0,0,0,0.5);
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+<svg style="display:none">
+    <symbol id="icon-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="17 8 12 3 7 8"></polyline>
+        <line x1="12" x1="12" y1="3" x2="12" y2="15"></line>
+    </symbol>
+    <symbol id="icon-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="7 10 12 15 17 10"></polyline>
+        <line x1="12" x1="12" y1="15" x2="12" y2="3"></line>
+    </symbol>
+</svg>
+<div id="app">
+    <main id="main-stage">
+        <div id="canvas-container">
+            <div id="progressOverlay">
+                <div class="progress-content">
+                    <div class="progress-text-row">
+                        <div id="progressLabel">Downloading</div>
+                        <div id="progressValue">0%</div>
+                    </div>
+                    <div class="progress-bar-container"><div id="progressBar"></div></div>
+                </div>
+            </div>
+        </div>
+        <div id="ctx-menu">
+            <div onclick="copyCanvasImageHD()">复制高清图片 <span class="copy-label">Copy</span></div>
+            <div onclick="downloadCanvasImageHD()">下载图片文件 <svg width="12" height="12"><use href="#icon-dl"/></svg></div>
+        </div>
+    </main>
+    <aside id="control-panel">
+        <div class="card">
+            <div class="card-title">
+                封面定制 Appearance
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <div style="display:flex; align-items:center; gap:3px;">
+                        <span style="font-size:10px; color:var(--text-s); font-weight:normal; text-transform:none;">整体色彩</span>
+                        <input type="color" id="allCoverColor" value="#ffffff" oninput="updateAllCovers(this.value)" title="同步封面与封底颜色">
+                    </div>
+                    <select id="rotMode" onchange="window.requestUpdateBook()" style="height: 20px; font-size: 10px; width: 120px; border-color: var(--border);">
+                        <option value="Y" selected>水平旋转 (Y轴)</option>
+                        <option value="Z">垂直旋转 (Z轴)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row-grid">
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                    <label>封面</label>
+                    <div style="display:flex; gap:4px; align-items:center;">
+                        <input type="color" id="fCoverColor" value="#ffffff" oninput="updateColorUI('fCoverColor', this.value)" style="display:none;">
+                        <div id="u_front"><button class="btn-upload" onclick="openFile('fCoverImg')"><svg class="upload-icon"><use href="#icon-up"/></svg> 上传</button></div>
+                        <div id="info_front" class="upload-info" style="display:none"><span class="upload-name" id="name_front"></span><span class="upload-reset" onclick="resetFile('front')">×</span></div>
+                        <input type="file" id="fCoverImg" style="display:none" accept="image/*,video/*,.svg" onchange="handleImageUpload(event, 'front')">
+                    </div>
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                    <label>封底</label>
+                    <div style="display:flex; gap:4px; align-items:center;">
+                        <input type="color" id="bCoverColor" value="#ffffff" oninput="updateColorUI('bCoverColor', this.value)" style="display:none;">
+                        <div id="u_back"><button class="btn-upload" onclick="openFile('bCoverImg')"><svg class="upload-icon"><use href="#icon-up"/></svg> 上传</button></div>
+                        <div id="info_back" class="upload-info" style="display:none"><span class="upload-name" id="name_back"></span><span class="upload-reset" onclick="resetFile('back')">×</span></div>
+                        <input type="file" id="bCoverImg" style="display:none" accept="image/*,video/*,.svg" onchange="handleImageUpload(event, 'back')">
+                    </div>
+                </div>
+            </div>
+        <div class="row inline" style="margin-top:8px;">
+            <div style="display:flex; align-items:center; gap:8px; width:100%;">
+                <label id="rotLabel" style="flex:0 0 auto;">播放进度</label>
+                <input type="range" id="rotSpeed" min="0" max="100" step="0.01" value="0" style="flex:1; cursor: pointer;" oninput="updateUIVal(this)">
+                <span class="val-display" id="v-rotSpeed" style="flex:0 0 110px; text-align:right;">0.00s / 17.44s</span>
+                <button id="playPauseBtn" class="play-btn" onclick="toggleRotation()">❙❙</button>
+            </div>
+        </div>
+        <div class="row inline" style="background: rgba(255,255,255,0.05); padding: 6px 8px; margin-top: 5px; margin-bottom: 5px; border: 1px solid var(--border);">
+            <label style="font-weight:700; color:#fff;">纸张选择</label>
+            <select id="takeoPreset" onchange="applyTakeoPreset()" style="width: 130px; border-color: var(--border);">
+                <option value="custom">-- 自由调整 --</option>
+                <option value="ecru">ECRU (原色纤维)</option>
+                <option value="nt_raschel">NT RASCHEL</option>
+                <option value="tant">TANT</option>
+                <option value="pachica">PACHICA</option>
+                <option value="satogami">SATOGAMI</option>
+            </select>
+        </div>
+        <div class="row" style="margin-top:2px;">
+            <div class="label-group"><label>纹理深度</label><span class="val-display" id="v-texStrength">40</span></div>
+            <input type="range" id="texStrength" min="0" max="500" value="40" oninput="updateUIVal(this); updateTextureDepthLive(this.value)">
+            <input type="hidden" id="fiberDensity" value="60">
+        </div>
+    </div>
+<div class="card">
+    <div class="row inline" style="justify-content: space-between; margin-bottom: 0;">
+        <span style="font-size: 11px; font-weight: 800; color: #ffffff; white-space: nowrap;">装帧形式 Binding</span>
+        <div style="display: flex; gap: 15px;">
+            <div class="toggle-item"><input type="checkbox" id="enableHc" onchange="toggleFeature('halfCoverPanel', this)"><label>小封面</label></div>
+            <div class="toggle-item"><input type="checkbox" id="enableSub" onchange="toggleFeature('subCoverPanel', this)"><label>副封面</label></div>
+            <div class="toggle-item"><input type="checkbox" id="enableBm" onchange="toggleFeature('bookmarkPanel', this)"><label>书签</label></div>
+        </div>
+    </div>
+</div>
+<div id="halfCoverPanel" class="feature-panel" style="margin: 8px 14px;">
+    <div class="one-line-func">
+        <span class="main-label">小封面</span>
+        <div style="display:flex; align-items:center; gap:2px;">
+            <label>正</label>
+            <div id="u_hcF" class="upload-container"><button class="btn-upload" onclick="openFile('hcCoverImgF')"><svg class="upload-icon"><use href="#icon-up"/></svg> 上传</button></div>
+            <div id="info_hcF" class="upload-info" style="display:none"><span class="upload-name" id="name_hcF"></span><span class="upload-reset" onclick="resetFile('hcF')">×</span></div>
+            <input type="file" id="hcCoverImgF" style="display:none" accept="image/*,video/*,.svg" onchange="handleHalfCoverUpload(event, 'hcF')">
+        </div>
+        <div style="display:flex; align-items:center; gap:2px;">
+            <label>反</label>
+            <div id="u_hcB" class="upload-container"><button class="btn-upload" onclick="openFile('hcCoverImgB')"><svg class="upload-icon"><use href="#icon-up"/></svg> 上传</button></div>
+            <div id="info_hcB" class="upload-info" style="display:none"><span class="upload-name" id="name_hcB"></span><span class="upload-reset" onclick="resetFile('hcB')">×</span></div>
+            <input type="file" id="hcCoverImgB" style="display:none" accept="image/*,video/*,.svg" onchange="handleHalfCoverUpload(event, 'hcB')">
+        </div>
+        <select id="hcAlign" onchange="requestUpdateBook()" style="height:18px; font-size:10px; width:55px; padding:0 2px;">
+            <option value="top">顶部</option><option value="center" selected>居中</option><option value="bottom">底部</option>
+        </select>
+        <input type="color" id="hcColor" value="#cccccc" oninput="updateColorUI('hcColor', this.value)">
+    </div>
+    <div class="row-grid">
+        <div class="row">
+            <div class="label-group"><label>宽度比</label><span class="val-display" id="v-hcWidth">50%</span></div>
+            <input type="range" id="hcWidth" min="10" max="100" value="50" oninput="updateUIVal(this);requestUpdateBook()">
+        </div>
+        <div class="row">
+            <div class="label-group"><label>高度比</label><span class="val-display" id="v-hcHeight">100%</span></div>
+            <input type="range" id="hcHeight" min="10" max="100" value="100" oninput="updateUIVal(this);requestUpdateBook()">
+        </div>
+    </div>
+</div>
+<div id="subCoverPanel" class="feature-panel" style="margin: 8px 14px;">
+    <div class="one-line-func">
+        <span class="main-label">副封面</span>
+        <div style="display:flex; align-items:center; gap:2px;">
+            <label>正</label>
+            <div id="u_subF" class="upload-container"><button class="btn-upload" onclick="openFile('subCoverImgF')"><svg class="upload-icon"><use href="#icon-up"/></svg> 上传</button></div>
+            <div id="info_subF" class="upload-info" style="display:none"><span class="upload-name" id="name_subF"></span><span class="upload-reset" onclick="resetFile('subF')">×</span></div>
+            <input type="file" id="subCoverImgF" style="display:none" onchange="handleImageUpload(event, 'subF')">
+        </div>
+        <div style="display:flex; align-items:center; gap:2px;">
+            <label>反</label>
+            <div id="u_subB" class="upload-container"><button class="btn-upload" onclick="openFile('subCoverImgB')"><svg class="upload-icon"><use href="#icon-up"/></svg> 上传</button></div>
+            <div id="info_subB" class="upload-info" style="display:none"><span class="upload-name" id="name_subB"></span><span class="upload-reset" onclick="resetFile('subB')">×</span></div>
+            <input type="file" id="subCoverImgB" style="display:none" onchange="handleImageUpload(event, 'subB')">
+        </div>
+        <select id="subAlign" onchange="requestUpdateBook()" style="height:18px; font-size:10px; width:55px; padding:0 2px;">
+            <option value="top">顶部</option><option value="center">居中</option><option value="bottom" selected>底部</option>
+        </select>
+        <input type="color" id="subColor" value="#FFF48F" oninput="updateColorUI('subColor', this.value)">
+    </div>
+    <div class="row-grid">
+        <div class="row">
+            <div class="label-group"><label>宽度比</label><span class="val-display" id="v-subWidth">100%</span></div>
+            <input type="range" id="subWidth" min="10" max="100" value="100" oninput="updateUIVal(this);requestUpdateBook()">
+        </div>
+        <div class="row">
+            <div class="label-group"><label>高度比</label><span class="val-display" id="v-subHeight">50%</span></div>
+            <input type="range" id="subHeight" min="10" max="100" value="50" oninput="updateUIVal(this);requestUpdateBook()">
+        </div>
+    </div>
+</div>
+<div id="bookmarkPanel" class="feature-panel" style="margin: 8px 14px;">
+    <div class="one-line-func">
+        <span class="main-label">书签</span>
+        <div style="display:flex; align-items:center; gap:2px;">
+            <label>正</label>
+            <div id="u_bmF" class="upload-container"><button class="btn-upload" onclick="openFile('bmCoverImgF')"><svg class="upload-icon"><use href="#icon-up"/></svg> 上传</button></div>
+            <div id="info_bmF" class="upload-info" style="display:none"><span class="upload-name" id="name_bmF"></span><span class="upload-reset" onclick="resetFile('bmF')">×</span></div>
+            <input type="file" id="bmCoverImgF" style="display:none" onchange="handleImageUpload(event, 'bmF')">
+        </div>
+        <div style="display:flex; align-items:center; gap:2px;">
+            <label>反</label>
+            <div id="u_bmB" class="upload-container"><button class="btn-upload" onclick="openFile('bmCoverImgB')"><svg class="upload-icon"><use href="#icon-up"/></svg> 上传</button></div>
+            <div id="info_bmB" class="upload-info" style="display:none"><span class="upload-name" id="name_bmB"></span><span class="upload-reset" onclick="resetFile('bmB')">×</span></div>
+            <input type="file" id="bmCoverImgB" style="display:none" onchange="handleImageUpload(event, 'bmB')">
+        </div>
+        <div style="display:flex; align-items:center; gap:2px;">
+            <label>位置</label>
+            <input type="number" id="bmPosX" value="-100" min="-150" max="150" step="1" oninput="requestUpdateBook()" class="num-input">
+        </div>
+        <input type="color" id="bmColor" value="#ff4d4f" oninput="updateColorUI('bmColor', this.value)">
+    </div>
+    <div class="row-grid">
+        <div class="row">
+            <div class="label-group"><label>宽度</label><span class="val-display" id="v-bmWidth">1.0</span></div>
+            <input type="range" id="bmWidth" min="50" max="350" value="100" oninput="updateUIVal(this);requestUpdateBook()">
+        </div>
+        <div class="row">
+            <div class="label-group"><label>长度</label><span class="val-display" id="v-bmHeight">1.2</span></div>
+            <input type="range" id="bmHeight" min="20" max="400" value="120" oninput="updateUIVal(this);requestUpdateBook()">
+        </div>
+    </div>
+</div>
+<div class="card">
+    <div class="card-title">
+        书籍参数 Dimensions
+        <div style="display:flex; gap:8px; align-items:center; font-weight: normal; text-transform: none;">
+            <span style="font-size:10px; color:var(--text-s)">书口厚度</span>
+            <input type="number" id="bookMouthThick" value="0.12" min="0.01" max="1.0" step="0.01" oninput="validateMouthThick(); window.requestUpdateBook()" class="num-input" style="width:40px;">
+            <span style="font-size:10px; color:var(--text-s)">书芯配色</span>
+            <input type="color" id="coreColor" value="#ffffff" oninput="updateColorUI('coreColor', this.value)">
+        </div>
+    </div>
+    <div class="row-grid">
+        <div class="row">
+            <div class="label-group"><label>高度</label><div class="mm-container"><span class="val-display" id="v-bookLen">5.8</span><input type="text" id="mm_bookLen" class="mm-input" onchange="setSliderFromMM('bookLen', this.value)"></div></div>
+            <input type="range" id="bookLen" min="3" max="10" step="0.1" value="5.8" oninput="updateUIVal(this);requestUpdateBook()">
+        </div>
+        <div class="row">
+            <div class="label-group"><label>宽度</label><div class="mm-container"><span class="val-display" id="v-bookWidth">3.0</span><input type="text" id="mm_bookWidth" class="mm-input" onchange="setSliderFromMM('bookWidth', this.value)"></div></div>
+            <input type="range" id="bookWidth" min="2" max="8" step="0.1" value="3.0" oninput="updateUIVal(this);requestUpdateBook()">
+        </div>
+    </div>
+    <div class="row-grid">
+        <div class="row">
+            <div class="label-group"><label>书脊厚度</label><div class="mm-container"><span class="val-display" id="v-bookThick">0.12</span><input type="text" id="mm_bookThick" class="mm-input" onchange="setSliderFromMM('bookThick', this.value)"></div></div>
+            <input type="range" id="bookThick" min="0.05" max="1.0" step="0.01" value="0.12" oninput="updateUIVal(this);requestUpdateBook()">
+        </div>
+        <div class="row">
+            <div class="label-group"><label>书口斜率</label><div class="mm-container"><span class="val-display" id="v-bookSlope">0.00</span><input type="text" id="mm_bookSlope" class="mm-input" onchange="setSliderFromMM('bookSlope', this.value)"></div></div>
+            <input type="range" id="bookSlope" min="0" max="1" step="0.01" value="0.00" oninput="updateUIVal(this);requestUpdateBook()">
+        </div>
+    </div>
+</div>
+<div class="card">
+    <div class="card-title">
+        欧姆钉设定 Staples
+        <div style="display:flex; align-items:center; gap:8px;">
+            <div class="toggle-item"><input type="checkbox" id="enableStaple" checked onchange="window.requestUpdateBook()"><label for="enableStaple">启用</label></div>
+            <input type="color" id="sColor" value="#d4d4d4" oninput="updateColorUI('sColor', this.value)">
+        </div>
+    </div>
+    <div class="row-grid">
+        <div class="row">
+            <div class="label-group"><label>缩放</label><span class="val-display" id="v-sGlobalScale">1.0</span></div>
+            <input type="range" id="sGlobalScale" min="2" max="50" value="10" oninput="updateUIVal(this);requestUpdateBook()">
+        </div>
+        <div class="row">
+            <div class="label-group"><label>间距</label><span class="val-display" id="v-sGap">2.8</span></div>
+            <input type="range" id="sGap" min="5" max="60" value="28" oninput="updateUIVal(this);requestUpdateBook()">
+        </div>
+    </div>
+    <div class="row-grid">
+        <div class="row">
+            <div class="label-group"><label>内圆</label><span class="val-display" id="v-sSize">0.7</span></div>
+            <input type="range" id="sSize" min="5" max="25" value="7" oninput="updateUIVal(this);requestUpdateBook()">
+        </div>
+        <div class="row">
+            <div class="label-group"><label>外露</label><span class="val-display" id="v-sOut">0.18</span></div>
+            <input type="range" id="sOut" min="2" max="80" value="18" oninput="updateUIVal(this);requestUpdateBook()">
+        </div>
+    </div>
+    <div class="row-grid" style="margin-top:4px;">
+        <div class="row">
+            <div class="label-group"><label>钉脚</label><span class="val-display" id="v-sLeg">0.18</span></div>
+            <input type="range" id="sLeg" min="2" max="100" value="18" oninput="updateUIVal(this);requestUpdateBook()">
+        </div>
+        <div class="row">
+            <div class="label-group"><label>丝径 (粗细)</label><span class="val-display" id="v-sThick">0.10</span></div>
+            <input type="range" id="sThick" min="2" max="50" value="10" oninput="updateUIVal(this);requestUpdateBook()">
+        </div>
+    </div>
+</div>
+<div class="card">
+    <div class="card-title">
+        阴影调节 Shadows
+        <select id="shadowMode" onchange="updateShadowSettings()" style="width: 140px; border-color: var(--border); font-weight: normal; text-transform: none;">
+            <option value="none" selected>无阴影</option>
+            <option value="ground">地面模式 (Ground)</option>
+            <option value="top">俯视模式 (Top View)</option>
+        </select>
+    </div>
+    <div class="row" style="margin-top: 4px;">
+        <div class="label-group">
+            <label>投影亮度</label>
+            <span class="val-display" id="v-shadowIntensity">15%</span>
+        </div>
+        <input type="range" id="shadowIntensity" min="0" max="100" value="15" oninput="updateUIVal(this); updateShadowOpacity();">
+    </div>
+    <div id="topShadowPosRow" class="row" style="display:none; margin-top: 4px;">
+        <div class="row-grid" style="margin-bottom:0px; gap:8px;">
+            <div class="row" style="margin-bottom:0px;">
+                <div class="label-group">
+                    <label>投影深度 (Z-Axis)</label>
+                    <span class="val-display" id="v-topShadowDepth">0.15</span>
+                </div>
+                <input type="range" id="topShadowDepth" min="0.01" max="1.0" step="0.01" value="0.15" oninput="updateUIVal(this); window.requestUpdateBook()">
+            </div>
+            <div class="row" style="margin-bottom:0px;">
+                <div class="label-group"><label>投影方向</label></div>
+                <select id="topShadowDir" onchange="window.updateShadowSettings(); window.requestUpdateBook()" style="height:18px; padding:0; font-size:10px;">
+                    <option value="left" selected>左侧投影 (Left)</option>
+                    <option value="right">右侧投影 (Right)</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="card">
+    <div class="card-title">背景模式 Background</div>
+    <div class="row inline" style="margin-top: 8px; justify-content: space-between;">
+        <div style="display:flex; gap:10px; align-items:center;">
+            <div style="display:flex; gap:5px; align-items:center;">
+                <span style="font-size:10px; color:var(--text-s); font-weight:600;">画布色彩</span>
+                <input type="hidden" id="bgMode" value="solid">
+                <input type="color" id="bgC1" value="#e6e6e6" oninput="updateColorUI('bgC1', this.value); updatePageBg()" title="Canvas Color">
+            </div>
+            <div style="width:1px; height:18px; background:var(--border); margin:0 2px;"></div>
+            <div id="u_bgMedia"><button class="btn-upload" onclick="openFile('canvasMediaUpload')"><svg class="upload-icon"><use href="#icon-up"/></svg> 素材上传</button></div>
+            <div id="info_bgMedia" class="upload-info" style="display:none"><span class="upload-name" id="name_bgMedia"></span><span class="upload-reset" onclick="resetFile('bgMedia')">×</span></div>
+            <input type="file" id="canvasMediaUpload" style="display:none" accept="image/*,video/*" onchange="handleCanvasMedia(event)">
+            <video id="bgVideoElement" style="display:none" loop muted playsinline></video>
+        </div>
+        <div style="display:flex; gap:5px; align-items:center;">
+            <span style="font-size:10px; color:var(--text-s); font-weight:600;">界面色彩</span>
+            <input type="color" id="themeSyncColor" value="#e6e6e6" oninput="syncThemeColor(this.value)">
+        </div>
+    </div>
+</div>
+<div class="footer">
+    <div class="export-title">导出文件 Export</div>
+    <div class="footer-btns">
+        <button class="btn-primary" onclick="startExport()">Download MP4</button>
+    </div>
+</div>
+</aside>
+</div>
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }</script>
+<script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
+    let scene, camera, renderer, bookGroup, controls, clock, mainLight, backFillLight;
+    let frontTex = null, backTex = null, subTexF = null, subTexB = null, bmTexF = null, bmTexB = null;
+    let showHalfCover = false, halfCoverTexF = null, halfCoverTexB = null;
+    let isRotating = true;
+    let showShadow = false, showTopShadow = false, groundPlane = null, backPlane = null;
+    let globalFiberTex = null, textCanvas = document.createElement('canvas'), textTexture = null, bgDirty = true;
+    const UNIT_TO_MM = 25.0;
+    // 强制无缝参数核心
+    const EXPORT_DURATION = 17.44; 
+    const EXPORT_LOOPS = 4;        
+    const EXPORT_FPS = 30;
+    let virtualTime = 0;
+    let isExporting = false;
+    let needsBookUpdate = false;
+    let isDragging = false, lastDragPos = 0;
+
+    window.openFile = (id) => { const el = document.getElementById(id); if(el) el.click(); };
+    window.updateAllCovers = (val) => {
+        document.getElementById('fCoverColor').value = val;
+        document.getElementById('bCoverColor').value = val;
+        window.requestUpdateBook();
+    };
+function setTexSharp(tex) {
+if(!tex) return;
+tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+tex.minFilter = THREE.LinearMipmapLinearFilter;
+tex.magFilter = THREE.LinearFilter;
+tex.generateMipmaps = true;
+tex.needsUpdate = true;
+}
+function flipTexture(texture) {
+if (!texture || !texture.image) return texture;
+const canvas = document.createElement('canvas'); const ctx = canvas.getContext('2d');
+canvas.width = texture.image.width; canvas.height = texture.image.height;
+ctx.scale(1, -1); ctx.drawImage(texture.image, 0, -canvas.height, canvas.width, canvas.height);
+const flippedTexture = new THREE.CanvasTexture(canvas); flippedTexture.colorSpace = THREE.SRGBColorSpace;
+flippedTexture.wrapS = texture.wrapS; flippedTexture.wrapT = texture.wrapT; return flippedTexture;
+}
+window.toggleFeature = (id, el) => {
+const checked = el.checked;
+document.getElementById(id).style.display = checked ? 'block' : 'none';
+if (id === 'halfCoverPanel') showHalfCover = checked;
+window.requestUpdateBook();
+};
+window.resetFile = (type) => {
+const stopVideo = (tex) => { if(tex && tex.isVideoTexture && tex.image) { tex.image.pause(); tex.image.src = ""; tex.image.load(); } };
+if (type === 'front') { stopVideo(frontTex); frontTex = null; document.getElementById('fCoverImg').value = ''; }
+else if (type === 'back') { stopVideo(backTex); backTex = null; document.getElementById('bCoverImg').value = ''; }
+else if (type === 'subF') { stopVideo(subTexF); subTexF = null; document.getElementById('subCoverImgF').value = ''; }
+else if (type === 'subB') { stopVideo(subTexB); subTexB = null; document.getElementById('subCoverImgB').value = ''; }
+else if (type === 'hcF') { stopVideo(halfCoverTexF); halfCoverTexF = null; document.getElementById('hcCoverImgF').value = ''; }
+else if (type === 'hcB') { stopVideo(halfCoverTexB); halfCoverTexB = null; document.getElementById('hcCoverImgB').value = ''; }
+else if (type === 'bmF') { stopVideo(bmTexF); bmTexF = null; document.getElementById('bmCoverImgF').value = ''; }
+else if (type === 'bmB') { stopVideo(bmTexB); bmTexB = null; document.getElementById('bmCoverImgB').value = ''; }
+else if (type === 'bgMedia') { const v = document.getElementById('bgVideoElement'); if(v) { v.pause(); v.src = ""; v.load(); } document.getElementById('canvasMediaUpload').value = ''; window.updatePageBg(); }
+updateUploadUI(type, null); window.requestUpdateBook();
+};
+window.toggleRotation = () => {
+isRotating = !isRotating;
+const btn = document.getElementById('playPauseBtn');
+if (isRotating) {
+btn.innerText = '❙❙';
+} else {
+btn.innerText = '▶';
+virtualTime = 0;
+applyRotationLogic();
+}
+};
+function performHDSnapshot(callback) {
+const originalSize = new THREE.Vector2();
+renderer.getSize(originalSize);
+const hdW = 3000, hdH = 4000;
+renderer.setSize(hdW, hdH, false);
+camera.aspect = 3/4;
+camera.updateProjectionMatrix();
+renderer.render(scene, camera);
+callback();
+renderer.setSize(originalSize.x, originalSize.y, false);
+camera.aspect = 3/4;
+camera.updateProjectionMatrix();
+}
+window.downloadCanvasImageHD = () => {
+performHDSnapshot(() => {
+const link = document.createElement('a');
+link.download = `BoockupPro_HD_${Date.now()}.png`;
+link.href = renderer.domElement.toDataURL('image/png', 1.0);
+link.click();
+});
+};
+window.copyCanvasImageHD = () => {
+performHDSnapshot(() => {
+renderer.domElement.toBlob(async (blob) => {
+const item = new ClipboardItem({ "image/png": blob });
+await navigator.clipboard.write([item]);
+alert("高清图已复制");
+}, 'image/png', 1.0);
+});
+};
+async function startExport() {
+if (isExporting) return;
+isExporting = true;
+const overlay = document.getElementById('progressOverlay');
+const pBar = document.getElementById('progressBar');
+const pVal = document.getElementById('progressValue');
+overlay.style.display = 'flex';
+controls.enabled = false;
+virtualTime = 0;
+applyRotationLogic();
+renderer.render(scene, camera);
+let chunks = [];
+const stream = renderer.domElement.captureStream(EXPORT_FPS);
+let mimeType = 'video/mp4;codecs=avc1.42E01E';
+if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = 'video/webm;codecs=vp9';
+const recorder = new MediaRecorder(stream, { mimeType: mimeType, videoBitsPerSecond: 60000000 });
+recorder.ondataavailable = e => { if(e.data.size > 0) chunks.push(e.data); };
+recorder.onstop = () => {
+const blob = new Blob(chunks, { type: mimeType });
+const link = document.createElement('a');
+link.href = URL.createObjectURL(blob);
+link.download = `BoockupPro_Export_${Date.now()}.mp4`;
+link.click();
+overlay.style.display = 'none';
+controls.enabled = true;
+isExporting = false;
+};
+recorder.start();
+const totalFrames = Math.floor(EXPORT_DURATION * EXPORT_FPS);
+const frameInterval = 1000 / EXPORT_FPS;
+let currentFrame = 0;
+async function recordCycle() {
+if (currentFrame > totalFrames) { recorder.stop(); return; }
+virtualTime = (currentFrame / totalFrames) * EXPORT_DURATION;
+applyRotationLogic();
+renderer.render(scene, camera);
+const progress = currentFrame / totalFrames;
+pBar.style.width = (progress * 100) + '%';
+pVal.innerText = Math.floor(progress * 100) + '%';
+currentFrame++;
+setTimeout(recordCycle, frameInterval);
+}
+recordCycle();
+}
+window.startExport = startExport;
+
+function applyRotationLogic() {
+const rotMode = document.getElementById('rotMode').value;
+const progress = virtualTime / EXPORT_DURATION;
+// 确保线性、无缝： progress 从 0 到 1 走完 4 圈 (Math.PI * 2 * 4)
+const totalRotation = Math.PI * 2 * EXPORT_LOOPS;
+const currentAngle = progress * totalRotation;
+if (rotMode === 'Y') { bookGroup.rotation.y = currentAngle; bookGroup.rotation.z = 0; }
+else { bookGroup.rotation.z = currentAngle; bookGroup.rotation.y = 0; }
+const rotSpeedInput = document.getElementById('rotSpeed');
+const rotSpeedDisp = document.getElementById('v-rotSpeed');
+if (rotSpeedInput) rotSpeedInput.value = (progress * 100).toFixed(2);
+if (rotSpeedDisp) rotSpeedDisp.innerText = `${virtualTime.toFixed(2)}s / ${EXPORT_DURATION}s`;
+}
+
+function animate() {
+requestAnimationFrame(animate);
+if (isRotating && !isExporting) {
+const delta = clock.getDelta();
+// 核心：无缝取模，确保 17.44s 后瞬间回到 0 且位置完美重合
+virtualTime = (virtualTime + delta) % EXPORT_DURATION;
+applyRotationLogic();
+}
+
+const showHCShadowNow = !(isRotating || isDragging);
+bookGroup.traverse(obj => {
+    if (obj.name === 'hcShadow') {
+        obj.visible = showHCShadowNow;
+    }
+});
+
+if (controls) controls.update();
+if (needsBookUpdate) { window.updateBook(); needsBookUpdate = false; }
+drawMarquee();
+if (!isExporting) renderer.render(scene, camera);
+}
+window.syncThemeColor = (val) => {
+document.body.style.background = val;
+document.getElementById('bgC1').value = val;
+window.updatePageBg();
+};
+function updateUploadUI(type, filename) {
+const info = document.getElementById(`info_${type}`);
+const btn = document.getElementById(`u_${type}`);
+const name = document.getElementById(`name_${type}`);
+if (filename) { name.innerText = filename; info.style.display = 'flex'; btn.style.display = 'none'; }
+else { info.style.display = 'none'; btn.style.display = 'flex'; }
+}
+function drawBackgroundOnCanvas(ctx) {
+const c1 = document.getElementById('bgC1').value, w = textCanvas.width, h = textCanvas.height;
+ctx.clearRect(0,0,w,h); ctx.fillStyle = c1; ctx.fillRect(0, 0, w, h);
+}
+window.requestUpdateBook = () => { needsBookUpdate = true; };
+window.validateMouthThick = () => {
+const spine = parseFloat(document.getElementById('bookThick').value);
+const mouthEl = document.getElementById('bookMouthThick');
+if (parseFloat(mouthEl.value) > spine) mouthEl.value = spine.toFixed(2);
+};
+window.updateUIVal = (el) => {
+const vId = `v-${el.id}`; const disp = document.getElementById(vId);
+if(disp) {
+if(el.id==='rotSpeed') { if(!isExporting) virtualTime = (parseFloat(el.value)/100) * EXPORT_DURATION; applyRotationLogic(); }
+else if(el.id==='bmWidth' || el.id==='bmHeight') { disp.innerText = (parseFloat(el.value)/100).toFixed(1); }
+else if(el.id.includes('sGlobalScale')) { disp.innerText = (parseFloat(el.value)/10).toFixed(1); }
+else if(el.id.includes('sGap')) { disp.innerText = (parseFloat(el.value)/10).toFixed(1); }
+else if(el.id.includes('sSize')) { disp.innerText = (parseFloat(el.value)/10).toFixed(1); }
+else if(el.id.includes('sThick')) { disp.innerText = (parseFloat(el.value)/100).toFixed(2); }
+else if(el.id.includes('sOut')) { disp.innerText = (parseFloat(el.value)/100).toFixed(2); }
+else if(el.id.includes('sLeg')) { disp.innerText = (parseFloat(el.value)/100).toFixed(2); }
+else { disp.innerText = (el.type==='range' && el.step < 1) ? el.value : (el.id.includes('Scale')||el.id.includes('Width')||el.id.includes('Height')) ? el.value+'%' : el.value; }
+}
+if (el.id === 'bookThick') window.validateMouthThick();
+syncMMDisplays();
+};
+window.updateShadowOpacity = () => { const val = parseFloat(document.getElementById('shadowIntensity').value)/100; if(groundPlane) groundPlane.material.opacity = val; if(backPlane) backPlane.material.opacity = val; };
+window.updateShadowSettings = () => {
+const mode = document.getElementById('shadowMode').value, topDir = document.getElementById('topShadowDir').value;
+showShadow = (mode !== 'none'); showTopShadow = (mode === 'top');
+document.getElementById('topShadowPosRow').style.display = showTopShadow ? 'block' : 'none';
+if(groundPlane) groundPlane.visible = (mode === 'ground');
+if(backPlane) { backPlane.visible = showTopShadow; if(showTopShadow) { mainLight.position.set(topDir === 'left' ? 7 : -7, 6, 12); backPlane.position.x = topDir === 'left' ? -2.5 : 2.5; } else { mainLight.position.set(2, 8, 12); } }
+window.requestUpdateBook();
+};
+window.updateTextureDepthLive = (val) => { const s = val/100; bookGroup.traverse(obj => { if(obj.isMesh && obj.material && obj.material.normalMap && obj.name !== 'paper_core') { obj.material.normalScale.set(s*1.8, s*1.8); } }); };
+window.updateFiberTextures = (params = {}) => {
+const { len = 35, thick = 2.0, density = 60, noise = 0.18 } = params;
+const canvasW = 1024;
+const canvas = document.createElement('canvas'); canvas.width = canvasW; canvas.height = canvasW;
+const ctx = canvas.getContext('2d');
+ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvasW, canvasW);
+const count = (density * 500);
+ctx.globalAlpha = noise;
+for(let i=0; i < count; i++) { ctx.fillStyle = '#000'; ctx.fillRect(Math.random()*canvasW, Math.random()*canvasW, 1.3, 1.3); }
+ctx.globalAlpha = 1.0;
+const diffuse = new THREE.CanvasTexture(canvas);
+diffuse.wrapS = diffuse.wrapT = THREE.RepeatWrapping;
+const nCanvas = document.createElement('canvas'); nCanvas.width = canvasW; nCanvas.height = canvasW;
+const nCtx = nCanvas.getContext('2d'); nCtx.fillStyle = 'rgb(128, 128, 255)'; nCtx.fillRect(0, 0, canvasW, canvasW);
+for(let i=0; i < count * 0.8; i++) {
+const x = Math.random() * canvasW, y = Math.random() * canvasW, a = Math.random() * Math.PI * 2, l = Math.random() * len + 4;
+const nx = 128 + (Math.random()-0.5)*80, ny = 128 + (Math.random()-0.5)*80;
+nCtx.beginPath(); nCtx.strokeStyle = `rgb(${nx}, ${ny}, 255)`; nCtx.lineWidth = Math.random() * thick + 0.4;
+nCtx.moveTo(x, y); nCtx.lineTo(x + Math.cos(a)*l, y + Math.sin(a)*l); nCtx.stroke();
+}
+const normal = new THREE.CanvasTexture(nCanvas);
+normal.wrapS = normal.wrapT = THREE.RepeatWrapping;
+setTexSharp(diffuse); setTexSharp(normal);
+globalFiberTex = { diffuse, normal };
+};
+window.updateColorUI = (id, val) => { const picker = document.getElementById(id); if (picker && picker.value !== val) picker.value = val; window.requestUpdateBook(); };
+window.handleHalfCoverUpload = (event, side) => {
+const file = event.target.files[0]; if (!file) return;
+updateUploadUI(side, file.name); const url = URL.createObjectURL(file);
+const isVideo = file.type.startsWith('video/');
+const loader = isVideo ? (src, cb) => { const v=document.createElement('video'); v.src=src; v.loop=true; v.muted=true; v.setAttribute('playsinline',''); v.oncanplaythrough=()=>{v.play(); cb(new THREE.VideoTexture(v))}; } : (src, cb) => { new THREE.TextureLoader().load(src, cb); };
+loader(url, (tex) => {
+tex.colorSpace = THREE.SRGBColorSpace;
+if (isVideo) {
+tex.flipY = false;
+if(tex.image) tex.userData.aspect = tex.image.videoWidth / tex.image.videoHeight;
+} else {
+tex = flipTexture(tex);
+if(tex.image) tex.userData.aspect = tex.image.width / tex.image.height;
+}
+setTexSharp(tex);
+if (side === 'hcF') halfCoverTexF = tex; else halfCoverTexB = tex;
+window.requestUpdateBook();
+});
+};
+window.handleImageUpload = (event, type) => {
+const file = event.target.files[0]; if (!file) return; const url = URL.createObjectURL(file); updateUploadUI(type, file.name);
+const isVideo = file.type.startsWith('video/');
+const loader = isVideo ? (src, cb) => { const v=document.createElement('video'); v.src=src; v.loop=true; v.muted=true; v.oncanplaythrough=()=>{v.play(); cb(new THREE.VideoTexture(v))}; } : (src, cb) => { new THREE.TextureLoader().load(src, cb); };
+loader(url, (tex) => {
+tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false; setTexSharp(tex);
+if (isVideo) {
+if(tex.image) tex.userData.aspect = tex.image.videoWidth / tex.image.videoHeight;
+} else {
+if(tex.image) tex.userData.aspect = tex.image.width / tex.image.height;
+}
+if (type === 'front') frontTex = tex;
+else if (type === 'back') backTex = tex;
+else if (type === 'subF') subTexF = tex;
+else if (type === 'subB') subTexB = tex;
+else if (type === 'bmF') bmTexF = tex;
+else if (type === 'bmB') bmTexB = tex;
+window.requestUpdateBook();
+});
+};
+window.handleCanvasMedia = (event) => { const file = event.target.files[0]; if (!file) return; const url = URL.createObjectURL(file); updateUploadUI('bgMedia', file.name); if (file.type.startsWith('video/')) { const v = document.getElementById('bgVideoElement'); v.src = url; v.oncanplaythrough = () => { v.play(); const tex = new THREE.VideoTexture(v); tex.colorSpace = THREE.SRGBColorSpace; scene.background = tex; }; } else { new THREE.TextureLoader().load(url, (tex) => { tex.colorSpace = THREE.SRGBColorSpace; renderer.initTexture(tex); scene.background = tex; }); } };
+window.updatePageBg = () => { bgDirty = true; if (!textTexture) { textCanvas.width = 1440; textCanvas.height = 1920; textTexture = new THREE.CanvasTexture(textCanvas); textTexture.colorSpace = THREE.SRGBColorSpace; } const mediaInput = document.getElementById('canvasMediaUpload'); if (mediaInput.files && mediaInput.files.length > 0) return; scene.background = textTexture; };
+function drawMarquee() { if (!bgDirty) return; const ctx = textCanvas.getContext('2d'); drawBackgroundOnCanvas(ctx); if (textTexture) textTexture.needsUpdate = true; bgDirty = false; }
+function init() {
+const container = document.getElementById('canvas-container');
+scene = new THREE.Scene(); clock = new THREE.Clock(); camera = new THREE.PerspectiveCamera(22, 3/4, 0.1, 1000); camera.position.set(0, 0, 28);
+renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, logarithmicDepthBuffer: true, preserveDrawingBuffer: true });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.setSize(container.clientWidth, container.clientHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2.0));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+container.appendChild(renderer.domElement); const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.1).texture;
+mainLight = new THREE.DirectionalLight(0xffffff, 1.6);
+mainLight.position.set(2, 8, 12);
+mainLight.castShadow = true;
+mainLight.shadow.mapSize.set(4096, 4096);
+mainLight.shadow.radius = 0.5;
+mainLight.shadow.bias = -0.0001;
+mainLight.shadow.normalBias = 0.05;
+mainLight.shadow.camera.left = -6; mainLight.shadow.camera.right = 6;
+mainLight.shadow.camera.top = 6; mainLight.shadow.camera.bottom = -6;
+scene.add(mainLight);
+backFillLight = new THREE.DirectionalLight(0xffffff, 1.4);
+backFillLight.position.set(-2, -5, -12);
+scene.add(backFillLight);
+scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+controls = new OrbitControls(camera, renderer.domElement); 
+controls.enableRotate = false; 
+controls.enableDamping = true;
+
+const canvas = renderer.domElement;
+canvas.addEventListener('mousedown', (e) => {
+    if (!isRotating) {
+        isDragging = true;
+        const rotMode = document.getElementById('rotMode').value;
+        lastDragPos = rotMode === 'Y' ? e.clientX : e.clientY;
+    }
+});
+window.addEventListener('mousemove', (e) => {
+    if (isDragging && !isRotating) {
+        const rotMode = document.getElementById('rotMode').value;
+        const currentPos = rotMode === 'Y' ? e.clientX : e.clientY;
+        const delta = currentPos - lastDragPos;
+        const sensitivity = 2500; 
+        const timeDelta = (delta / sensitivity) * EXPORT_DURATION;
+        virtualTime = (virtualTime + timeDelta) % EXPORT_DURATION;
+        if (virtualTime < 0) virtualTime += EXPORT_DURATION;
+        applyRotationLogic();
+        lastDragPos = currentPos;
+    }
+});
+window.addEventListener('mouseup', () => { isDragging = false; });
+
+bookGroup = new THREE.Group(); scene.add(bookGroup);
+groundPlane = new THREE.Mesh(new THREE.PlaneGeometry(100, 100), new THREE.ShadowMaterial({ opacity: 0.15, transparent: true })); groundPlane.rotation.x = -Math.PI / 2; groundPlane.receiveShadow = true; groundPlane.visible = false; scene.add(groundPlane);
+backPlane = new THREE.Mesh(new THREE.PlaneGeometry(100, 100), new THREE.ShadowMaterial({ opacity: 0.15, transparent: true })); backPlane.receiveShadow = true; backPlane.visible = false; scene.add(backPlane);
+window.updateFiberTextures(); window.updatePageBg(); window.updateBook(); syncMMDisplays(); animate(); setupContextMenu();
+window.addEventListener('resize', () => { renderer.setSize(container.clientWidth, container.clientHeight); camera.aspect = 3/4; camera.updateProjectionMatrix(); });
+}
+window.applyTakeoPreset = () => {
+const val = document.getElementById('takeoPreset').value, config = { 'ecru': { strength: 220, color: '#d8d2bc', fiber: { len: 75, thick: 1.2, density: 70, noise: 0.15 } }, 'nt_raschel': { strength: 160, color: '#e6e3d8', fiber: { len: 15, thick: 3.8, density: 75, noise: 0.12 } }, 'tant': { strength: 420, color: '#f3f0e8', fiber: { len: 6, thick: 1.8, density: 30, noise: 0.05 } }, 'pachica': { strength: 95, color: '#ffffff', fiber: { len: 3, thick: 1, density: 98, noise: 0.02 } }, 'satogami': { strength: 280, color: '#d9d2c5', fiber: { len: 35, thick: 1.5, density: 85, noise: 0.22 } }, 'custom': { strength: 40, color: '#ffffff', fiber: {} } };
+if (config[val]) { const c = config[val]; document.getElementById('texStrength').value = c.strength; updateColorUI('fCoverColor', c.color); updateColorUI('bCoverColor', c.color); document.getElementById('v-texStrength').innerText = c.strength; window.updateFiberTextures(c.fiber); window.requestUpdateBook(); }
+};
+window.setSliderFromMM = (id, mmVal) => { const slider = document.getElementById(id); let newVal = mmVal / UNIT_TO_MM; slider.value = newVal; window.updateUIVal(slider); window.requestUpdateBook(); };
+window.syncMMDisplays = () => { const upd = (sId, mId) => { const val = parseFloat(document.getElementById(sId).value), input = document.getElementById(mId); if(input) input.value = (val * UNIT_TO_MM).toFixed(1); }; upd('bookLen', 'mm_bookLen'); upd('bookWidth', 'mm_bookWidth'); upd('bookThick', 'mm_bookThick'); upd('bookSlope', 'mm_bookSlope'); };
+function setupContextMenu() { const menu = document.getElementById('ctx-menu'), container = document.getElementById('canvas-container'); container.oncontextmenu = (e) => { e.preventDefault(); menu.style.display = 'block'; menu.style.left = e.pageX + 'px'; menu.style.top = e.pageY + 'px'; }; window.onclick = () => menu.style.display = 'none'; }
+function createStaples(posX, gap, thick, leg, size, out, color) {
+const arcR = 0.22 * size, cR = 0.06 * size, stepW = out, pierceD = 0.08 * size, halfStapleHeight = arcR + cR + leg, pts = [];
+pts.push(new THREE.Vector3(pierceD, halfStapleHeight, 0));
+pts.push(new THREE.Vector3(0, halfStapleHeight, 0));
+for(let i=0; i<=8; i++) pts.push(new THREE.Vector3(-cR+Math.cos((i/8)*Math.PI/2)*cR, (arcR+cR)-Math.sin((i/8)*Math.PI/2)*cR, 0));
+pts.push(new THREE.Vector3(-stepW, arcR, 0));
+for(let i=1; i<20; i++) pts.push(new THREE.Vector3(-stepW+Math.cos(Math.PI/2+(Math.PI*i/20))*arcR, Math.sin(Math.PI/2+(Math.PI*i/20))*arcR, 0));
+pts.push(new THREE.Vector3(-stepW, -arcR, 0));
+for(let i=0; i<=8; i++) pts.push(new THREE.Vector3(-cR+Math.cos((1-i/8)*Math.PI/2)*cR, (-arcR-cR)+Math.sin((1-i/8)*Math.PI/2)*cR, 0));
+pts.push(new THREE.Vector3(0, -halfStapleHeight, 0));
+pts.push(new THREE.Vector3(pierceD, -halfStapleHeight, 0));
+const sMat = new THREE.MeshStandardMaterial({
+color: color,
+roughness: 0.0,
+metalness: 1.0,
+envMapIntensity: 8.0,
+emissive: new THREE.Color(color),
+emissiveIntensity: 0.25,
+polygonOffset: true,
+polygonOffsetFactor: -1
+});
+[gap/2, -gap/2].forEach(y => {
+const sPath = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.1);
+const sGeo = new THREE.TubeGeometry(sPath, 128, thick, 32, false);
+const s = new THREE.Mesh(sGeo, sMat);
+s.position.set(posX, y, 0);
+s.castShadow = true;
+s.receiveShadow = true;
+s.renderOrder = 999;
+bookGroup.add(s);
+});
+}
+let cachedPaperTex = null, lastCoreParams = "";
+window.updateBook = function() {
+const mainTarget = bookGroup; if(!mainTarget) return;
+const savedRotY = mainTarget.rotation.y, savedRotZ = mainTarget.rotation.z, tempGroup = new THREE.Group();
+const bh = parseFloat(document.getElementById('bookLen').value), bw = parseFloat(document.getElementById('bookWidth').value);
+const bThick = parseFloat(document.getElementById('bookThick').value) / 2;
+const bMouth = parseFloat(document.getElementById('bookMouthThick').value) / 2;
+const slope = parseFloat(document.getElementById('bookSlope').value) || 0;
+if(groundPlane) groundPlane.position.y = -bh/2 - 0.005; if(backPlane) { const shadowUserOffset = parseFloat(document.getElementById('topShadowDepth').value); backPlane.position.z = -bThick - shadowUserOffset; }
+const cColor = document.getElementById('coreColor').value, texS = document.getElementById('texStrength').value/100, spineR = 0.22, globalOffset = -(bw-spineR)/2, midX = -spineR*0.95, curveP = 64;
+const { diffuse: pFD, normal: pFN } = globalFiberTex;
+const createMat = (isFront, tex, customColor) => {
+const colorVal = customColor || (isFront ? document.getElementById('fCoverColor').value : document.getElementById('bCoverColor').value);
+const isUserImg = (tex && tex !== pFD);
+return new THREE.MeshStandardMaterial({ color: isUserImg ? '#ffffff' : colorVal, map: tex || pFD, normalMap: pFN, normalScale: new THREE.Vector2(texS * 1.8, texS * 1.8), roughness: 1.0, polygonOffset: true, polygonOffsetFactor: -4 });
+};
+if (!cachedPaperTex || lastCoreParams !== cColor) {
+const pCanvas = document.createElement('canvas'); pCanvas.width = 1024; pCanvas.height = 1024;
+const pCtx = pCanvas.getContext('2d'); pCtx.fillStyle = '#ffffff'; pCtx.fillRect(0,0,1024,1024);
+let currentX = 0;
+while(currentX < 1024) {
+const step = 4 + Math.random() * 8;
+pCtx.fillStyle = `rgba(0,0,0,${0.03 + Math.random()*0.05})`;
+pCtx.fillRect(currentX, 0, 1 + Math.random()*2, 1024); currentX += step;
+}
+cachedPaperTex = new THREE.CanvasTexture(pCanvas);
+cachedPaperTex.wrapS = cachedPaperTex.wrapT = THREE.RepeatWrapping;
+cachedPaperTex.colorSpace = THREE.SRGBColorSpace;
+lastCoreParams = cColor;
+}
+const mouthX = bw - slope, overlap = 0.01, t = 0.006;
+const paperShape = new THREE.Shape().moveTo(mouthX, bMouth - t)
+.lineTo(0.1 + overlap, bThick - t)
+.bezierCurveTo(0.05, bThick - t, midX + t, bThick - t, midX + t, 0)
+.bezierCurveTo(midX + t, -bThick + t, 0.05, -bThick + t, 0.1 + overlap, -bThick + t)
+.lineTo(bw, -bMouth + t)
+.lineTo(mouthX, bMouth - t);
+const paperGeo = new THREE.ExtrudeGeometry(paperShape, { depth: bh, bevelEnabled: false, curveSegments: 128 }); paperGeo.translate(globalOffset, 0, -bh/2); paperGeo.rotateX(Math.PI/2);
+const paperMesh = new THREE.Mesh(paperGeo, new THREE.MeshStandardMaterial({ map: cachedPaperTex, color: cColor, roughness: 1.0, name: 'paper_core' }));
+paperMesh.castShadow = true; paperMesh.receiveShadow = true; tempGroup.add(paperMesh);
+const cFS = new THREE.Shape().moveTo(midX, 0).bezierCurveTo(midX, bThick, 0.05, bThick, 0.1 + overlap, bThick).lineTo(mouthX, bMouth).lineTo(mouthX, bMouth - t).lineTo(0.1 + overlap, bThick - t).bezierCurveTo(0.05, bThick - t, midX + t, bThick - t, midX + t, 0).closePath();
+const cBS = new THREE.Shape().moveTo(midX, 0).bezierCurveTo(midX, -bThick, 0.05, -bThick, 0.1 + overlap, -bThick).lineTo(bw, -bMouth).lineTo(bw, -bMouth + t).lineTo(0.1 + overlap, -bThick + t).bezierCurveTo(0.05, -bThick + t, midX + t, -bThick + t, midX + t, 0).closePath();
+const renderPart = (sh, tex, isFront) => {
+const geo = new THREE.ExtrudeGeometry(sh, { depth: bh, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.003, curveSegments: curveP });
+const meshW = Math.abs(mouthX - midX);
+const pos = geo.attributes.position, uvs = geo.attributes.uv;
+let texAspect = (tex && tex.userData && tex.userData.aspect) ? tex.userData.aspect : meshW / bh;
+let meshAspect = meshW / bh;
+let uScale = 1, vScale = 1;
+if (texAspect > meshAspect) uScale = meshAspect / texAspect; else vScale = texAspect / meshAspect;
+for(let i=0; i<pos.count; i++) {
+    let u = (pos.getX(i) - midX) / meshW;
+    if(!isFront) u = 1 - u;
+    let v = pos.getZ(i) / bh;
+    u = (u - 0.5) * uScale + 0.5;
+    v = (v - 0.5) * vScale + 0.5;
+    uvs.setXY(i, u, v);
+}
+geo.translate(globalOffset, 0, -bh/2); geo.rotateX(Math.PI/2); 
+const mesh = new THREE.Mesh(geo, createMat(isFront, tex)); mesh.castShadow = true; mesh.receiveShadow = true; tempGroup.add(mesh);
+};
+renderPart(cFS, frontTex, true); renderPart(cBS, backTex, false);
+const subActive = document.getElementById('enableSub').checked;
+const subGap = 0.002;
+const subThick = 0.015;
+if (subActive) {
+const wRate = document.getElementById('subWidth').value, hRate = document.getElementById('subHeight').value, color = document.getElementById('subColor').value, align = document.getElementById('subAlign').value;
+const h = bh * (hRate / 100), w = bw * (wRate / 100);
+let vS = 0; if (align === 'top') vS = (bh - h) / 2; else if (align === 'bottom') vS = -(bh - h) / 2;
+const factor = Math.max(0, Math.min(1, (w - 0.1) / (bw - 0.1)));
+const localThick = bThick + (bMouth - bThick) * factor;
+const sF = new THREE.Shape().moveTo(midX - subGap, 0).bezierCurveTo(midX - subGap, bThick + subGap, 0.05, bThick + subGap, 0.1, bThick + subGap).lineTo(w, localThick + subGap).lineTo(w, localThick + subGap - subThick).lineTo(0.1, bThick + subGap - subThick).bezierCurveTo(0.05, bThick + subGap - subThick, midX - subGap + subThick, bThick + subGap - subThick, midX - subGap + subThick, 0).closePath();
+const sB = new THREE.Shape().moveTo(midX - subGap, 0).bezierCurveTo(midX - subGap, -(bThick + subGap), 0.05, -(bThick + subGap), 0.1, -(bThick + subGap)).lineTo(w, -(localThick + subGap)).lineTo(w, -(localThick + subGap) + subThick).lineTo(0.1, -(bThick + subGap) + subThick).bezierCurveTo(0.05, -(bThick + subGap) + subThick, midX - subGap + subThick, -(bThick + subGap) + subThick, midX - subGap + subThick, 0).closePath();
+[sF, sB].forEach((sh, idx) => {
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.0015, curveSegments: curveP });
+    const meshW = Math.abs(w - (midX - subGap));
+    const pos = geo.attributes.position, uvs = geo.attributes.uv;
+    const tex = idx===0?subTexF:subTexB;
+    let texAspect = (tex && tex.userData && tex.userData.aspect) ? tex.userData.aspect : meshW / h;
+    let meshAspect = meshW / h;
+    let uScale = 1, vScale = 1;
+    if (texAspect > meshAspect) uScale = meshAspect / texAspect; else vScale = texAspect / meshAspect;
+    for(let i=0; i<pos.count; i++) {
+        let u = (pos.getX(i) - (midX - subGap)) / meshW;
+        if(idx === 1) u = 1 - u;
+        let v = pos.getZ(i) / h;
+        u = (u - 0.5) * uScale + 0.5;
+        v = (v - 0.5) * vScale + 0.5;
+        uvs.setXY(i, u, v);
+    }
+    geo.translate(globalOffset, 0, -h/2); geo.rotateX(Math.PI / 2); geo.translate(0, vS, 0);
+    const mesh = new THREE.Mesh(geo, createMat(idx===0, tex, color)); mesh.castShadow = true; mesh.receiveShadow = true; tempGroup.add(mesh);
+});
+}
+let activeSpineOffset = 0;
+if (showHalfCover) {
+const hRate = parseFloat(document.getElementById('hcHeight').value), wRate = parseFloat(document.getElementById('hcWidth').value);
+const hcH = bh * (hRate / 100), hcW = bw * (wRate / 100), hcAlign = document.getElementById('hcAlign').value;
+const hcGap = subActive ? (subGap + subThick + 0.003) : 0.005;
+const hcThick = 0.025;
+activeSpineOffset = hcGap;
+let vShift = 0; if (hcAlign === 'top') vShift = (bh - hcH) / 2; else if (hcAlign === 'bottom') vShift = -(bh - hcH) / 2;
+const hcFactor = Math.max(0, Math.min(1, (hcW - 0.1) / (bw - 0.1))), hcLocalThick = bThick + (bMouth - bThick) * hcFactor;
+
+const hcShapeF = new THREE.Shape().moveTo(midX - hcGap, 0).bezierCurveTo(midX - hcGap, bThick + hcGap, 0.05, bThick + hcGap, 0.1, bThick + hcGap).lineTo(hcW, hcLocalThick + hcGap).lineTo(hcW, hcLocalThick + hcGap - hcThick).lineTo(0.1, bThick + hcGap - hcThick).bezierCurveTo(0.05, bThick + hcGap - hcThick, midX - hcGap + hcThick, bThick + hcGap - hcThick, midX - hcGap + hcThick, 0).closePath();
+const hcShapeB = new THREE.Shape().moveTo(midX - hcGap, 0).bezierCurveTo(midX - hcGap, -(bThick + hcGap), 0.05, -(bThick + hcGap), 0.1, -(hcLocalThick + hcGap)).lineTo(hcW, -(hcLocalThick + hcGap)).lineTo(hcW, -(hcLocalThick + hcGap) + hcThick).lineTo(0.1, -(bThick + hcGap) + hcThick).bezierCurveTo(0.05, -(bThick + hcGap) + hcThick, midX - hcGap + hcThick, -(bThick + hcGap) + hcThick, midX - hcGap + hcThick, 0).closePath();
+
+const renderHC = (sh, tex, isFront) => {
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: hcH, bevelEnabled: false, curveSegments: curveP });
+    const hcTotalW = Math.abs(hcW - (midX - hcGap));
+    const pos = geo.attributes.position, uvs = geo.attributes.uv;
+    let texAspect = (tex && tex.userData && tex.userData.aspect) ? tex.userData.aspect : hcTotalW / hcH;
+    let meshAspect = hcTotalW / hcH;
+    let uScale = 1, vScale = 1;
+    if (texAspect > meshAspect) uScale = meshAspect / texAspect; else vScale = texAspect / meshAspect;
+    for(let i=0; i<pos.count; i++) {
+        let u = (pos.getX(i)-(midX-hcGap))/hcTotalW;
+        if(!isFront) u = 1 - u; 
+        let v = pos.getZ(i)/hcH;
+        u = (u - 0.5) * uScale + 0.5;
+        v = (v - 0.5) * vScale + 0.5;
+        uvs.setXY(i, u, v);
+    }
+    geo.translate(globalOffset, 0, -hcH/2); geo.rotateX(Math.PI / 2); geo.translate(0, vShift, 0);
+    const mesh = new THREE.Mesh(geo, createMat(isFront, tex, document.getElementById('hcColor').value)); 
+    mesh.castShadow = true; mesh.receiveShadow = true; mesh.renderOrder = 50;
+    tempGroup.add(mesh);
+};
+renderHC(hcShapeF, halfCoverTexF, true);
+renderHC(hcShapeB, halfCoverTexB, false);
+
+const createShadowGradMultiply = (horizontal) => {
+    const canvas = document.createElement('canvas'); canvas.width = 128; canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+    const grad = horizontal ? ctx.createLinearGradient(0,0,128,0) : ctx.createLinearGradient(0,0,0,128);
+    grad.addColorStop(0, '#B0B0B0'); grad.addColorStop(1, '#FFFFFF'); 
+    ctx.fillStyle = grad; ctx.fillRect(0,0,128,128);
+    const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+};
+
+const shadowTexHM = createShadowGradMultiply(true), shadowTexVM = createShadowGradMultiply(false);
+const shadowMatHM = new THREE.MeshBasicMaterial({ map: shadowTexHM, transparent: true, blending: THREE.MultiplyBlending, depthWrite: false });
+const shadowMatVM = new THREE.MeshBasicMaterial({ map: shadowTexVM, transparent: true, blending: THREE.MultiplyBlending, depthWrite: false });
+
+const hShWidth = 0.05; 
+const vShHeight = 0.04;
+
+const rESF = new THREE.Mesh(new THREE.PlaneGeometry(hShWidth, hcH), shadowMatHM);
+rESF.name = 'hcShadow';
+rESF.position.set(globalOffset + hcW + hShWidth/2 - 0.003, vShift, hcLocalThick + hcGap - 0.001);
+tempGroup.add(rESF);
+
+const rESB = new THREE.Mesh(new THREE.PlaneGeometry(hShWidth, hcH), shadowMatHM);
+rESB.name = 'hcShadow';
+rESB.rotation.x = Math.PI; 
+rESB.position.set(globalOffset + hcW + hShWidth/2 - 0.003, vShift, -(hcLocalThick + hcGap - 0.001));
+tempGroup.add(rESB);
+
+const isBottomEdgeFlush = (hcAlign === 'bottom' || hRate >= 100);
+if (!isBottomEdgeFlush) {
+    const totalW = Math.abs(hcW - (midX - hcGap)), centerX = (hcW + (midX - hcGap)) / 2;
+    const bESF = new THREE.Mesh(new THREE.PlaneGeometry(totalW, vShHeight), shadowMatVM);
+    bESF.name = 'hcShadow';
+    bESF.position.set(globalOffset + centerX, vShift - hcH/2 - vShHeight/2 + 0.002, hcLocalThick + hcGap - 0.001);
+    tempGroup.add(bESF);
+
+    const bESB = new THREE.Mesh(new THREE.PlaneGeometry(totalW, vShHeight), shadowMatVM);
+    bESB.name = 'hcShadow';
+    bESB.rotation.y = Math.PI; 
+    bESB.position.set(globalOffset + centerX, vShift - hcH/2 - vShHeight/2 + 0.002, -(hcLocalThick + hcGap - 0.001));
+    tempGroup.add(bESB);
+}
+
+} else if (subActive) {
+activeSpineOffset = subGap;
+}
+if (document.getElementById('enableBm').checked) {
+const bmW = document.getElementById('bmWidth').value / 100, bmH = document.getElementById('bmHeight').value / 100, bmPosXRaw = document.getElementById('bmPosX').value / 100, bmColor = document.getElementById('bmColor').value;
+const limit = (bw - bmW) / 2, bmX = Math.max(-limit + globalOffset + bw/2, Math.min(limit + globalOffset + bw/2, globalOffset + bw/2 + bmPosXRaw));
+[0.008, -0.008].forEach((z, idx) => {
+const bmGeo = new THREE.PlaneGeometry(bmW, bmH); if(idx===1) bmGeo.rotateY(Math.PI);
+const bmMesh = new THREE.Mesh(bmGeo, createMat(idx===0, idx===0?bmTexF:bmTexB, bmColor));
+bmMesh.position.set(bmX, bh/2, z); bmMesh.castShadow = true; tempGroup.add(bmMesh);
+});
+}
+while(mainTarget.children.length > 0) { const obj = mainTarget.children[0]; if(obj.geometry) obj.geometry.dispose(); if(obj.material) { if(Array.isArray(obj.material)) obj.material.forEach(m=>m.dispose()); else obj.material.dispose(); } mainTarget.remove(obj); }
+while(tempGroup.children.length > 0) mainTarget.add(tempGroup.children[0]);
+if (document.getElementById('enableStaple').checked) {
+const sGlobal = parseFloat(document.getElementById('sGlobalScale').value) / 10, sGap = (parseFloat(document.getElementById('sGap').value) / 10), sThick = (parseFloat(document.getElementById('sThick').value) / 1000) * sGlobal, sLeg = (parseFloat(document.getElementById('sLeg').value) / 100) * sGlobal, sSize = (parseFloat(document.getElementById('sSize').value) / 10) * sGlobal, sOut = (parseFloat(document.getElementById('sOut').value) / 100) * sGlobal;
+createStaples(globalOffset + midX - activeSpineOffset, sGap, sThick, sLeg, sSize, sOut, document.getElementById('sColor').value);
+}
+mainTarget.rotation.y = savedRotY; mainTarget.rotation.z = savedRotZ;
+};
+init();
+</script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
